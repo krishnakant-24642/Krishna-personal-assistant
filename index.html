@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090e1c">
+<title>Krishna Personal Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090e1c;color:#fff;
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+.app{max-width:650px;margin:auto;padding:18px}
+header{display:flex;align-items:center;gap:12px;padding:12px 0}
+.logo{
+ width:48px;height:48px;border-radius:16px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#7659f5,#13b8cf);
+ font-size:25px;
+}
+h2{margin:0;font-size:19px}
+.status{font-size:12px;color:#65e6a3;margin-top:5px}
+.panel{
+ background:#131d31;border:1px solid #26334b;
+ border-radius:20px;padding:18px;margin-top:15px;
+}
+.welcome{font-size:25px;font-weight:bold;margin:8px 0}
+.muted{color:#a5b2ca;font-size:14px;line-height:1.6}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.tool{
+ padding:14px;background:#202c43;border:1px solid #34425e;
+ border-radius:13px;color:white;text-align:left;
+ cursor:pointer;font-size:14px;
+}
+.tool span{display:block;font-size:21px;margin-bottom:8px}
+.chat{
+ height:300px;overflow-y:auto;display:flex;
+ flex-direction:column;gap:12px;margin:15px 0;
+}
+.msg{
+ padding:12px 14px;border-radius:15px;
+ max-width:88%;font-size:14px;line-height:1.5;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.bot{background:#25334c;align-self:flex-start}
+.user{background:#5949cf;align-self:flex-end}
+.inputrow{display:flex;gap:8px}
+input{
+ flex:1;min-width:0;padding:14px;
+ background:#202c43;color:white;border:1px solid #40506c;
+ border-radius:13px;font-size:14px;outline:none;
+}
+button{
+ border:0;border-radius:12px;padding:12px;
+ background:#6955e9;color:white;font-weight:bold;
+ cursor:pointer;
+}
+.mic{background:#087f8c}
+button:active{opacity:.7}
+select{
+ background:#202c43;color:white;border:1px solid #40506c;
+ padding:10px;border-radius:10px;
+}
+footer{text-align:center;color:#7787a3;font-size:11px;margin:22px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">🧠</div>
+ <div>
+  <h2>KRISHNA AI</h2>
+  <div class="status">● Personal Assistant · Online</div>
+ </div>
+</header>
+
+<div class="panel">
+ <div class="welcome">Hello, Krishna! 👋</div>
+ <p class="muted">Your personal AI workspace. Think, create, learn and build something amazing.</p>
+ <select id="language">
+  <option value="hi-IN">Hindi</option>
+  <option value="en-US">English</option>
+ </select>
+ <div class="tools">
+  <button class="tool" onclick="quick('Give me a creative project idea')"><span>💡</span>Ideas & Projects</button>
+  <button class="tool" onclick="quick('Help me create a website')"><span>🌐</span>Website Maker</button>
+  <button class="tool" onclick="quick('Teach me coding from zero')"><span>💻</span>Learn Coding</button>
+  <button class="tool" onclick="quick('Help me plan my day')"><span>📅</span>Daily Planner</button>
+ </div>
+</div>
+
+<div class="panel">
+ <b>💬 Chat with Krishna AI</b>
+ <div class="chat" id="chat">
+  <div class="msg bot">Namaste Krishna! Main tumhara personal assistant hoon. Abhi mera demo mode hai. Batao, aaj kya banana hai?</div>
+ </div>
+ <div class="inputrow">
+  <input id="prompt" placeholder="Ask me anything..." />
+  <button class="mic" onclick="listen()">🎙️</button>
+  <button onclick="send()">➤</button>
+ </div>
+ <p class="muted" style="font-size:11px">Voice features depend on browser support.</p>
+</div>
+
+<footer>KRISHNA PERSONAL ASSISTANT · VERSION 1.0</footer>
+</div>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("prompt");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function quick(text){
+ input.value=text;
+ send();
+}
+
+function reply(text){
+ const t=text.toLowerCase();
+ if(t.includes("website"))
+  return "Website Maker selected! Real AI website generation will be connected in our next development stage.";
+ if(t.includes("coding"))
+  return "Let's learn coding step by step! Our first lesson will be HTML, the language used to create webpages.";
+ if(t.includes("idea")||t.includes("project"))
+  return "Project idea: Build a personal AI dashboard with chat, voice, notes and creative tools!";
+ if(t.includes("day")||t.includes("plan"))
+  return "Let's organize your day: 1. Learning 2. Building a project 3. Taking breaks 4. Reviewing your progress.";
+ return "Your message has been received! This is demo mode. In the next stage, we'll connect a real AI brain to answer your questions intelligently.";
+}
+
+function send(){
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ const answer=reply(text);
+ setTimeout(()=>{
+  addMessage(answer,"bot");
+ },400);
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function listen(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){
+  addMessage("Voice recognition is not supported in this browser. Try Chrome.","bot");
+  return;
+ }
+ const rec=new Speech();
+ rec.lang=document.getElementById("language").value;
+ rec.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  send();
+ };
+ rec.onerror=()=>{
+  addMessage("Voice input could not start. Please try again.","bot");
+ };
+ rec.start();
+}
+</script>
+</body>
+</html>
